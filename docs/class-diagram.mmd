@@ -1,0 +1,181 @@
+classDiagram
+    direction TB
+
+    class CarPark {
+        -Long id
+        -String name
+        -String location
+        -int totalCapacity
+    }
+
+    class Space {
+        <<abstract>>
+        -Long id
+        -Long carParkId
+        -String spaceNumber
+        -double hourlyRate
+        -boolean occupied
+        +calculateHourlyRate()* double
+        +getSpaceType()* String
+        +calculateBaseCharge(long hours) double
+    }
+
+    class StandardSpace {
+        -boolean covered
+        +calculateHourlyRate() double
+        +getSpaceType() String
+    }
+
+    class AccessibleSpace {
+        -boolean wideBay
+        -double discountMultiplier
+        +calculateHourlyRate() double
+        +getSpaceType() String
+    }
+
+    class EvChargingSpace {
+        -double chargerPowerKw
+        -double chargingFeePerHour
+        +calculateHourlyRate() double
+        +getSpaceType() String
+    }
+
+    class Vehicle {
+        -Long id
+        -String registrationPlate
+        -String ownerName
+        -String vehicleType
+        -boolean electric
+    }
+
+    class ParkingSession {
+        -Long id
+        -Long spaceId
+        -Long vehicleId
+        -LocalDateTime startTime
+        -LocalDateTime endTime
+        -long billableHours
+        -double baseCharge
+        -double totalCharge
+        -boolean active
+    }
+
+    class WaitlistEntry {
+        -Long id
+        -Long carParkId
+        -Long vehicleId
+        -String preferredSpaceType
+        -LocalDateTime requestedAt
+        -boolean fulfilled
+        -Long allocatedSpaceId
+    }
+
+    class CrudStore~T, ID~ {
+        <<interface>>
+        +findAll() List~T~
+        +findById(ID) Optional~T~
+        +save(T) T
+        +deleteById(ID) void
+        +existsById(ID) boolean
+    }
+
+    class CarParkRepository {
+        <<interface>>
+    }
+    class SpaceRepository {
+        <<interface>>
+        +findByCarParkId(Long) List~Space~
+    }
+    class VehicleRepository {
+        <<interface>>
+        +findByRegistrationPlate(String) Optional~Vehicle~
+    }
+    class ParkingSessionRepository {
+        <<interface>>
+        +findBySpaceId(Long) List~ParkingSession~
+        +findByVehicleId(Long) List~ParkingSession~
+        +findActiveBySpaceId(Long) Optional~ParkingSession~
+        +findActiveByVehicleId(Long) Optional~ParkingSession~
+    }
+    class WaitlistRepository {
+        <<interface>>
+        +findByCarParkId(Long) List~WaitlistEntry~
+    }
+
+    class InMemoryCarParkRepository
+    class InMemorySpaceRepository
+    class InMemoryVehicleRepository
+    class InMemoryParkingSessionRepository
+    class InMemoryWaitlistRepository
+
+    class PricingRule {
+        <<interface>>
+        +calculateCharge(Space, long) double
+    }
+    class StandardHourlyPricing
+    class TieredHourlyPricing {
+        -long firstTierHours
+        -long secondTierHours
+        -double secondTierMultiplier
+        -double thirdTierMultiplier
+        -long minimumBillableHours
+    }
+
+    class CarParkService
+    class SpaceService
+    class VehicleService
+    class ParkingSessionService
+    class WaitlistService
+
+    class CarParkController
+    class SpaceController
+    class VehicleController
+    class ParkingSessionController
+    class WaitlistController
+    class GlobalExceptionHandler
+
+    Space <|-- StandardSpace
+    Space <|-- AccessibleSpace
+    Space <|-- EvChargingSpace
+
+    CarPark "1" --> "*" Space : contains
+    Space "1" --> "*" ParkingSession : booked in
+    Vehicle "1" --> "*" ParkingSession : starts
+    CarPark "1" --> "*" WaitlistEntry : queues for
+    Vehicle "1" --> "*" WaitlistEntry : joins
+
+    CrudStore <|-- CarParkRepository
+    CrudStore <|-- SpaceRepository
+    CrudStore <|-- VehicleRepository
+    CrudStore <|-- ParkingSessionRepository
+    CrudStore <|-- WaitlistRepository
+
+    CarParkRepository <|.. InMemoryCarParkRepository
+    SpaceRepository <|.. InMemorySpaceRepository
+    VehicleRepository <|.. InMemoryVehicleRepository
+    ParkingSessionRepository <|.. InMemoryParkingSessionRepository
+    WaitlistRepository <|.. InMemoryWaitlistRepository
+
+    PricingRule <|.. StandardHourlyPricing
+    PricingRule <|.. TieredHourlyPricing
+
+    CarParkController --> CarParkService
+    SpaceController --> SpaceService
+    VehicleController --> VehicleService
+    ParkingSessionController --> ParkingSessionService
+    WaitlistController --> WaitlistService
+
+    CarParkService --> CarParkRepository
+    CarParkService --> SpaceRepository
+    SpaceService --> SpaceRepository
+    SpaceService --> CarParkRepository
+    VehicleService --> VehicleRepository
+    VehicleService --> ParkingSessionRepository
+    ParkingSessionService --> ParkingSessionRepository
+    ParkingSessionService --> SpaceRepository
+    ParkingSessionService --> VehicleRepository
+    ParkingSessionService --> PricingRule
+    WaitlistService --> WaitlistRepository
+    WaitlistService --> CarParkRepository
+    WaitlistService --> VehicleRepository
+    WaitlistService --> SpaceRepository

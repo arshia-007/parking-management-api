@@ -1,0 +1,9 @@
+# AI Usage Declaration
+
+This file records generative AI assistance accurately in line with Section 8 of the 5COSC019W coursework specification. Update this table with any further prompts, reviews, edits, and actual Git commit hashes as you work on the project.
+
+| Date | Tool and version | Purpose | Prompt (summary) | What was generated | What you changed and why | Commit hash |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 | Antigravity (Gemini) | Practice project scaffolding, implementation, tests, and documentation | Build a clean Spring Boot practice project for Domain 7 (Parking Management), Variant A (Tiered hourly charging), student ID `w2122517`, following the module requirements | Fresh Maven project, model hierarchy, generic repository interface + in-memory stores, `PricingRule` interface and implementations, services, controllers with Swagger annotations, JUnit/Mockito/`@WebMvcTest` tests, README, diagrams, and outline | *Student to fill in after reviewing, running, modifying, and verifying each file* | *TBD after committing* |
+
+> **Academic Integrity Reminder:** If you submit any work for assessment, keep this declaration accurate and honest. Undeclared AI use is treated as academic misconduct under University of Westminster regulations.

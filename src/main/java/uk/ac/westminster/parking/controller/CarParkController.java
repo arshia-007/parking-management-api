@@ -1,0 +1,69 @@
+package uk.ac.westminster.parking.controller;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import uk.ac.westminster.parking.model.CarPark;
+import uk.ac.westminster.parking.model.Space;
+import uk.ac.westminster.parking.service.CarParkService;
+
+import java.util.List;
+
+@Tag(name = "Car Parks", description = "Manage car parks and browse their spaces")
+@RestController
+@RequestMapping("/car-parks")
+public class CarParkController {
+
+    private final CarParkService carParkService;
+
+    public CarParkController(CarParkService carParkService) {
+        this.carParkService = carParkService;
+    }
+
+    @Operation(summary = "List all car parks")
+    @GetMapping
+    public List<CarPark> findAll() {
+        return carParkService.findAll();
+    }
+
+    @Operation(summary = "Get a car park by ID")
+    @GetMapping("/{id}")
+    public CarPark findById(@PathVariable Long id) {
+        return carParkService.findById(id);
+    }
+
+    @Operation(summary = "Create a new car park")
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public CarPark create(@RequestBody CarPark carPark) {
+        return carParkService.create(carPark);
+    }
+
+    @Operation(summary = "Update an existing car park")
+    @PutMapping("/{id}")
+    public CarPark update(@PathVariable Long id, @RequestBody CarPark carPark) {
+        return carParkService.update(id, carPark);
+    }
+
+    @Operation(summary = "Delete a car park by ID")
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        carParkService.deleteById(id);
+    }
+
+    @Operation(summary = "List all spaces belonging to a car park (one-to-many)")
+    @GetMapping("/{id}/spaces")
+    public List<Space> findSpacesByCarPark(@PathVariable Long id) {
+        return carParkService.findSpacesByCarParkId(id);
+    }
+}

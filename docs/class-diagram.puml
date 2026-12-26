@@ -1,0 +1,188 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+package "model" {
+    class CarPark {
+        -id: Long
+        -name: String
+        -location: String
+        -totalCapacity: int
+    }
+
+    abstract class Space {
+        -id: Long
+        -carParkId: Long
+        -spaceNumber: String
+        -hourlyRate: double
+        -occupied: boolean
+        +{abstract} calculateHourlyRate(): double
+        +{abstract} getSpaceType(): String
+        +calculateBaseCharge(hours: long): double
+    }
+
+    class StandardSpace {
+        -covered: boolean
+        +calculateHourlyRate(): double
+        +getSpaceType(): String
+    }
+
+    class AccessibleSpace {
+        -wideBay: boolean
+        -discountMultiplier: double
+        +calculateHourlyRate(): double
+        +getSpaceType(): String
+    }
+
+    class EvChargingSpace {
+        -chargerPowerKw: double
+        -chargingFeePerHour: double
+        +calculateHourlyRate(): double
+        +getSpaceType(): String
+    }
+
+    class Vehicle {
+        -id: Long
+        -registrationPlate: String
+        -ownerName: String
+        -vehicleType: String
+        -electric: boolean
+    }
+
+    class ParkingSession {
+        -id: Long
+        -spaceId: Long
+        -vehicleId: Long
+        -startTime: LocalDateTime
+        -endTime: LocalDateTime
+        -billableHours: long
+        -baseCharge: double
+        -totalCharge: double
+        -active: boolean
+    }
+
+    class WaitlistEntry {
+        -id: Long
+        -carParkId: Long
+        -vehicleId: Long
+        -preferredSpaceType: String
+        -requestedAt: LocalDateTime
+        -fulfilled: boolean
+        -allocatedSpaceId: Long
+    }
+}
+
+package "repository" {
+    interface "CrudStore<T, ID>" as CrudStore {
+        +findAll(): List<T>
+        +findById(id: ID): Optional<T>
+        +save(entity: T): T
+        +deleteById(id: ID): void
+        +existsById(id: ID): boolean
+    }
+
+    interface CarParkRepository
+    interface SpaceRepository {
+        +findByCarParkId(carParkId: Long): List<Space>
+    }
+    interface VehicleRepository {
+        +findByRegistrationPlate(plate: String): Optional<Vehicle>
+    }
+    interface ParkingSessionRepository {
+        +findBySpaceId(spaceId: Long): List<ParkingSession>
+        +findByVehicleId(vehicleId: Long): List<ParkingSession>
+        +findActiveBySpaceId(spaceId: Long): Optional<ParkingSession>
+        +findActiveByVehicleId(vehicleId: Long): Optional<ParkingSession>
+    }
+    interface WaitlistRepository {
+        +findByCarParkId(carParkId: Long): List<WaitlistEntry>
+    }
+
+    class InMemoryCarParkRepository
+    class InMemorySpaceRepository
+    class InMemoryVehicleRepository
+    class InMemoryParkingSessionRepository
+    class InMemoryWaitlistRepository
+}
+
+package "service" {
+    interface PricingRule {
+        +calculateCharge(space: Space, hours: long): double
+    }
+    class StandardHourlyPricing
+    class TieredHourlyPricing
+
+    class CarParkService
+    class SpaceService
+    class VehicleService
+    class ParkingSessionService
+    class WaitlistService
+}
+
+package "controller" {
+    class CarParkController
+    class SpaceController
+    class VehicleController
+    class ParkingSessionController
+    class WaitlistController
+}
+
+package "exception" {
+    class GlobalExceptionHandler
+    class NotFoundException
+    class BadRequestException
+    class ConflictException
+    class ErrorResponse
+}
+
+Space <|-- StandardSpace
+Space <|-- AccessibleSpace
+Space <|-- EvChargingSpace
+
+CarPark "1" --> "*" Space
+Space "1" --> "*" ParkingSession
+Vehicle "1" --> "*" ParkingSession
+CarPark "1" --> "*" WaitlistEntry
+Vehicle "1" --> "*" WaitlistEntry
+
+CrudStore <|-- CarParkRepository
+CrudStore <|-- SpaceRepository
+CrudStore <|-- VehicleRepository
+CrudStore <|-- ParkingSessionRepository
+CrudStore <|-- WaitlistRepository
+
+CarParkRepository <|.. InMemoryCarParkRepository
+SpaceRepository <|.. InMemorySpaceRepository
+VehicleRepository <|.. InMemoryVehicleRepository
+ParkingSessionRepository <|.. InMemoryParkingSessionRepository
+WaitlistRepository <|.. InMemoryWaitlistRepository
+
+PricingRule <|.. StandardHourlyPricing
+PricingRule <|.. TieredHourlyPricing
+
+CarParkController --> CarParkService
+SpaceController --> SpaceService
+VehicleController --> VehicleService
+ParkingSessionController --> ParkingSessionService
+WaitlistController --> WaitlistService
+
+CarParkService --> CarParkRepository
+CarParkService --> SpaceRepository
+SpaceService --> SpaceRepository
+SpaceService --> CarParkRepository
+VehicleService --> VehicleRepository
+VehicleService --> ParkingSessionRepository
+ParkingSessionService --> ParkingSessionRepository
+ParkingSessionService --> SpaceRepository
+ParkingSessionService --> VehicleRepository
+ParkingSessionService --> PricingRule
+WaitlistService --> WaitlistRepository
+WaitlistService --> CarParkRepository
+WaitlistService --> VehicleRepository
+WaitlistService --> SpaceRepository
+
+GlobalExceptionHandler ..> NotFoundException
+GlobalExceptionHandler ..> BadRequestException
+GlobalExceptionHandler ..> ConflictException
+GlobalExceptionHandler ..> ErrorResponse
+@enduml
