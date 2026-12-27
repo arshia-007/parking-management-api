@@ -13,4 +13,7 @@
 
 ## Entries
 
-<!-- Add your own dated entries below as you work -->
+### 2026-12-27
+- **What I did:** Updated `AI_USAGE.md` with the initial commit hash (`a4179c9`) and pushed the change (`dda8b82`) to GitHub.
+- **Problem hit:** Got `fatal: not a git repository` because the IntelliJ terminal was open in the unzipped Desktop copy instead of the Git repository folder.
+- **Decision made:** Copied the edited `AI_USAGE.md` into `C:\Users\Lenovo\.gemini\antigravity\scratch\parking-management-api` and decided to work only in that folder from now on.
