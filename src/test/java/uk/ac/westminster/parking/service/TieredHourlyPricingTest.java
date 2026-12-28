@@ -51,4 +51,33 @@ class TieredHourlyPricingTest {
 
         assertThrows(IllegalArgumentException.class, () -> tieredRule.calculateCharge(space, -2));
     }
+
+    @Test
+    void oneHourChargesFullRate() {
+        Space space = new StandardSpace(1L, 1L, "A1", 5.00, false, false);
+
+        assertEquals(5.00, tieredRule.calculateCharge(space, 1));
+    }
+
+    @Test
+    void threeHoursStartsSecondTierDiscount() {
+        Space space = new StandardSpace(1L, 1L, "A1", 5.00, false, false);
+        // 2*5.00 + 1*4.00 = 14.00
+        assertEquals(14.00, tieredRule.calculateCharge(space, 3));
+    }
+
+    @Test
+    void fiveHoursMatchesExactSecondTierBoundary() {
+        Space space = new StandardSpace(1L, 1L, "A1", 5.00, false, false);
+        // 2*5.00 + 3*4.00 = 22.00
+        assertEquals(22.00, tieredRule.calculateCharge(space, 5));
+    }
+
+    @Test
+    void tenHoursAppliesAllThreeTiers() {
+        Space space = new StandardSpace(1L, 1L, "A1", 5.00, false, false);
+        // 2*5.00 + 3*4.00 + 5*3.00 = 37.00
+        assertEquals(37.00, tieredRule.calculateCharge(space, 10));
+        assertEquals(50.00, standardRule.calculateCharge(space, 10));
+    }
 }
