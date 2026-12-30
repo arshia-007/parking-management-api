@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import uk.ac.westminster.parking.dto.CarParkAvailabilityResponse;
 import uk.ac.westminster.parking.exception.NotFoundException;
 import uk.ac.westminster.parking.model.CarPark;
 import uk.ac.westminster.parking.model.StandardSpace;
@@ -47,6 +48,19 @@ class CarParkControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].spaceNumber").value("M-A01"))
                 .andExpect(jsonPath("$[0].type").value("STANDARD"));
+    }
+
+    @Test
+    void getAvailabilityReturnsCounts() throws Exception {
+        when(carParkService.getAvailability(1L)).thenReturn(
+                new CarParkAvailabilityResponse(1L, 2, 1, 1)
+        );
+
+        mockMvc.perform(get("/car-parks/1/availability"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalSpaces").value(2))
+                .andExpect(jsonPath("$.occupiedSpaces").value(1))
+                .andExpect(jsonPath("$.availableSpaces").value(1));
     }
 
     @Test

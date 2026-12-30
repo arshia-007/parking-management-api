@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import uk.ac.westminster.parking.dto.CarParkAvailabilityResponse;
 import uk.ac.westminster.parking.model.CarPark;
 import uk.ac.westminster.parking.model.Space;
 import uk.ac.westminster.parking.service.CarParkService;
@@ -65,5 +66,11 @@ public class CarParkController {
     @GetMapping("/{id}/spaces")
     public List<Space> findSpacesByCarPark(@PathVariable Long id) {
         return carParkService.findSpacesByCarParkId(id);
+    }
+
+    @Operation(summary = "Get space availability counts for a car park")
+    @GetMapping("/{id}/availability")
+    public CarParkAvailabilityResponse getAvailability(@PathVariable Long id) {
+        return carParkService.getAvailability(id);
     }
 }

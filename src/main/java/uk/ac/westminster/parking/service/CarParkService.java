@@ -1,6 +1,7 @@
 package uk.ac.westminster.parking.service;
 
 import org.springframework.stereotype.Service;
+import uk.ac.westminster.parking.dto.CarParkAvailabilityResponse;
 import uk.ac.westminster.parking.exception.BadRequestException;
 import uk.ac.westminster.parking.exception.ConflictException;
 import uk.ac.westminster.parking.exception.NotFoundException;
@@ -61,6 +62,13 @@ public class CarParkService {
     public List<Space> findSpacesByCarParkId(Long carParkId) {
         findById(carParkId);
         return spaceRepository.findByCarParkId(carParkId);
+    }
+
+    public CarParkAvailabilityResponse getAvailability(Long carParkId) {
+        findById(carParkId);
+        List<Space> spaces = spaceRepository.findByCarParkId(carParkId);
+        long occupied = spaces.stream().filter(Space::isOccupied).count();
+        return new CarParkAvailabilityResponse(carParkId, spaces.size(), occupied, spaces.size() - occupied);
     }
 
     private void validate(CarPark carPark) {
