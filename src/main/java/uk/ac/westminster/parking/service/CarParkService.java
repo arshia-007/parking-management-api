@@ -2,6 +2,7 @@ package uk.ac.westminster.parking.service;
 
 import org.springframework.stereotype.Service;
 import uk.ac.westminster.parking.exception.BadRequestException;
+import uk.ac.westminster.parking.exception.ConflictException;
 import uk.ac.westminster.parking.exception.NotFoundException;
 import uk.ac.westminster.parking.model.CarPark;
 import uk.ac.westminster.parking.model.Space;
@@ -48,6 +49,11 @@ public class CarParkService {
     public void deleteById(Long id) {
         if (!carParkRepository.existsById(id)) {
             throw new NotFoundException("CarPark " + id + " not found");
+        }
+        boolean hasOccupiedSpace = spaceRepository.findByCarParkId(id).stream()
+                .anyMatch(Space::isOccupied);
+        if (hasOccupiedSpace) {
+            throw new ConflictException("Cannot delete CarPark " + id + " while it has occupied spaces");
         }
         carParkRepository.deleteById(id);
     }
