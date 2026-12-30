@@ -22,8 +22,10 @@ public class VehicleService {
         this.sessionRepository = sessionRepository;
     }
 
-    public List<Vehicle> findAll() {
-        return vehicleRepository.findAll();
+    public List<Vehicle> findAll(Boolean electric) {
+        return vehicleRepository.findAll().stream()
+                .filter(vehicle -> electric == null || vehicle.isElectric() == electric)
+                .toList();
     }
 
     public Vehicle findById(Long id) {

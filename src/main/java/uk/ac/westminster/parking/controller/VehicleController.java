@@ -1,6 +1,7 @@
 package uk.ac.westminster.parking.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import uk.ac.westminster.parking.model.ParkingSession;
 import uk.ac.westminster.parking.model.Vehicle;
@@ -29,10 +31,12 @@ public class VehicleController {
         this.vehicleService = vehicleService;
     }
 
-    @Operation(summary = "List all vehicles")
+    @Operation(summary = "List all vehicles, optionally filtered by electric status")
     @GetMapping
-    public List<Vehicle> findAll() {
-        return vehicleService.findAll();
+    public List<Vehicle> findAll(
+            @Parameter(description = "Optional filter: true for electric vehicles, false for non-electric")
+            @RequestParam(required = false) Boolean electric) {
+        return vehicleService.findAll(electric);
     }
 
     @Operation(summary = "Get a vehicle by ID")
