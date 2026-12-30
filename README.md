@@ -87,7 +87,7 @@ Example (6 hours on an `EvChargingSpace` with base rate `£6.50` + charging fee 
 ### Vehicles (`F1`, `F2`, `F5`)
 | Method | Path | Description |
 | --- | --- | --- |
-| `GET` | `/vehicles` | List all vehicles (5 seeded at startup) |
+| `GET` | `/vehicles` | List all vehicles (5 seeded at startup); optional `?electric=true\|false` filter |
 | `GET` | `/vehicles/{id}` | Get vehicle by ID (`404` if missing) |
 | `POST` | `/vehicles` | Register vehicle (`409` on duplicate registration plate) |
 | `PUT` | `/vehicles/{id}` | Update vehicle |
