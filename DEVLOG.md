@@ -27,3 +27,8 @@
 - **What I did:** Added an optional `?electric=true/false` filter to `GET /vehicles` using Java Streams and created `VehicleServiceTest` with 3 Mockito unit tests.
 - **Problem hit:** Initially created `VehicleServiceTest` in `src/main` instead of `src/test`, accidentally dropped a copy inside `ParkingManagementApplicationTests.java`, and replaced two imports in `VehicleController.java`.
 - **Decision made:** Restored the imports and `ParkingManagementApplicationTests.java`, moved `VehicleServiceTest` into `src/test/.../service`, and confirmed all 3 Mockito tests pass.
+-
+### 2026-12-30 (Session 2)
+- **What I did:** Updated `README.md` to document `GET /vehicles?electric=true|false` (`0ca029c`), blocked deleting car parks that still have occupied spaces with `CarParkServiceTest` (`80f03fd`), and added `GET /car-parks/{id}/availability` with `CarParkAvailabilityResponse` and a `@WebMvcTest` test (`ed99432`).
+- **Problem hit:** Got `compact source file should not have package declaration` in `CarParkService.java` due to an extra closing brace after `deleteById` and accidentally removing `findSpacesByCarParkId`.
+- **Decision made:** Replaced `CarParkService.java` cleanly with the missing method and braces restored, verified all tests passed in IntelliJ, and committed each feature separately.
