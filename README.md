@@ -72,8 +72,9 @@ Example (6 hours on an `EvChargingSpace` with base rate `£6.50` + charging fee 
 | `GET` | `/car-parks/{id}` | Get car park by ID (`404` if missing) |
 | `POST` | `/car-parks` | Create car park (`201`) |
 | `PUT` | `/car-parks/{id}` | Update car park |
-| `DELETE` | `/car-parks/{id}` | Delete car park (`204`) |
+| `DELETE` | `/car-parks/{id}` | Delete car park (`204`; returns `409` if any space is occupied) |
 | `GET` | `/car-parks/{id}/spaces` | One-to-many: list spaces belonging to a car park |
+| `GET` | `/car-parks/{id}/availability` | Streams summary: total, occupied, and available space counts |
 
 ### Spaces (`F1`, `F2`, `F8`)
 | Method | Path | Description |
