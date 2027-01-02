@@ -32,3 +32,13 @@
 - **What I did:** Updated `README.md` to document `GET /vehicles?electric=true|false` (`0ca029c`), blocked deleting car parks that still have occupied spaces with `CarParkServiceTest` (`80f03fd`), and added `GET /car-parks/{id}/availability` with `CarParkAvailabilityResponse` and a `@WebMvcTest` test (`ed99432`).
 - **Problem hit:** Got `compact source file should not have package declaration` in `CarParkService.java` due to an extra closing brace after `deleteById` and accidentally removing `findSpacesByCarParkId`.
 - **Decision made:** Replaced `CarParkService.java` cleanly with the missing method and braces restored, verified all tests passed in IntelliJ, and committed each feature separately.
+-
+### 2027-01-01
+- **What I did:** Updated `README.md` to document `GET /car-parks/{id}/availability` and the `409` delete conflict (`451355c`), and began testing endpoints in Swagger UI.
+- **Problem hit:** Could not type into the `id` input field for `GET /car-parks/{id}` in Swagger UI at first.
+- **Decision made:** Clicked `Try it out` first to unlock the parameters, then executed requests and prepared screenshots for the report appendix.
+
+### 2027-01-02
+- **What I did:** Updated the UML class diagrams (`mmd` and `puml`), added `@ApiResponses` to `CarParkController`, added `SpaceControllerTest`, and updated `AI_USAGE.md`.
+- **Problem hit:** Needed to keep documentation, Swagger annotations, and diagrams aligned with the newer endpoints and DTO added across earlier commits.
+- **Decision made:** Verified all tests pass before committing each change separately, then moved on to exporting the diagram and completing the report appendix.
